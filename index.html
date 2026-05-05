@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Audit Report Builder — Crowe Maldives</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+:root {
+  --navy: #0a1628;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --blue-mid: #378ADD;
+  --border: #d0d7e3;
+  --border-light: #e8ecf2;
+  --bg: #f4f6fa;
+  --bg-card: #ffffff;
+  --text: #1a2233;
+  --text-muted: #5a6478;
+  --text-faint: #8a94a6;
+  --green: #1a7f4e;
+  --green-bg: #e8f5ee;
+  --amber: #8a5a00;
+  --amber-bg: #fef3dc;
+  --red: #a32d2d;
+  --red-bg: #fcebeb;
+  --purple: #4a35a0;
+  --purple-bg: #eeedfe;
+  --radius: 6px;
+  --radius-lg: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: var(--text); background: var(--bg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+/* TOP BAR */
+.topbar { background: var(--navy); color: #fff; padding: 0; display: flex; align-items: stretch; flex-shrink: 0; }
+.topbar-brand { padding: 9px 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; border-right: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; justify-content: center; }
+.topbar-brand span { font-size: 9px; opacity: 0.6; font-weight: 400; margin-top: 1px; }
+.topbar-nav { display: flex; flex: 1; overflow-x: auto; }
+.topbar-nav::-webkit-scrollbar { display: none; }
+.tn { padding: 0 10px; font-size: 11px; cursor: pointer; color: rgba(255,255,255,0.65); border: none; background: none; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; }
+.tn:hover { color: #fff; }
+.tn.active { color: #fff; border-bottom-color: #4a9ede; }
+.topbar-settings { padding: 0 10px; cursor: pointer; color: rgba(255,255,255,0.6); font-size: 16px; border: none; background: none; }
+.topbar-settings:hover { color: #fff; }
+
+/* MAIN SCROLL AREA */
+.main { flex: 1; overflow-y: auto; padding: 12px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* CARDS */
+.card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 12px; margin-bottom: 10px; }
+.card-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+
+/* FORM ELEMENTS */
+.frow { margin-bottom: 9px; }
+.frow label { display: block; font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+.frow input, .frow select, .frow textarea {
+  width: 100%; padding: 6px 8px; border: 1px solid var(--border);
+  border-radius: var(--radius); font-size: 12px; font-family: inherit;
+  color: var(--text); background: #fff; transition: border-color 0.15s;
+}
+.frow input:focus, .frow select:focus, .frow textarea:focus { outline: none; border-color: var(--blue); }
+.frow textarea { resize: vertical; min-height: 60px; line-height: 1.55; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* OPINION CARDS */
+.op-card { border: 1.5px solid var(--border-light); border-radius: var(--radius); padding: 9px 11px; margin-bottom: 7px; cursor: pointer; transition: all 0.15s; }
+.op-card:hover { border-color: var(--blue-mid); }
+.op-card.sel { border-color: var(--blue); background: var(--blue-light); }
+.op-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+.op-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+/* BADGES */
+.badge { font-size: 9px; padding: 2px 5px; border-radius: 9999px; font-weight: 600; }
+.b-green { background: var(--green-bg); color: var(--green); }
+.b-amber { background: var(--amber-bg); color: var(--amber); }
+.b-red { background: var(--red-bg); color: var(--red); }
+.b-purple { background: var(--purple-bg); color: var(--purple); }
+.b-blue { background: var(--blue-light); color: var(--blue); }
+
+/* LIBRARY ITEMS */
+.lib-item { border: 1px solid var(--border-light); border-radius: var(--radius); margin-bottom: 6px; overflow: hidden; }
+.lib-header { padding: 8px 10px; display: flex; align-items: center; gap: 6px; cursor: pointer; background: #fafbfd; transition: background 0.1s; }
+.lib-header:hover { background: #f0f3f8; }
+.lib-title { font-size: 11px; font-weight: 600; flex: 1; color: var(--text); }
+.lib-tag { font-size: 9px; padding: 1px 5px; border-radius: 3px; background: var(--blue-light); color: var(--blue); font-weight: 600; white-space: nowrap; }
+.lib-arrow { font-size: 10px; color: var(--text-faint); transition: transform 0.2s; }
+.lib-arrow.open { transform: rotate(180deg); }
+.lib-body { display: none; padding: 10px; border-top: 1px solid var(--border-light); font-size: 11px; line-height: 1.65; color: var(--text-muted); white-space: pre-wrap; }
+.lib-body.open { display: block; }
+.lib-actions { display: none; padding: 7px 10px; border-top: 1px solid var(--border-light); gap: 6px; }
+.lib-actions.open { display: flex; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 11px; font-weight: 500; cursor: pointer; background: #fff; color: var(--text); font-family: inherit; transition: all 0.15s; }
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.primary:hover { background: #0C447C; }
+.btn.success { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.success:hover { background: #0f5e38; }
+.btn.sm { padding: 3px 7px; font-size: 10px; }
+.btn.danger-sm { padding: 2px 6px; font-size: 10px; background: #fff; border-color: var(--border); color: var(--red); }
+.btn.danger-sm:hover { background: var(--red-bg); border-color: var(--red); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-block { width: 100%; justify-content: center; padding: 8px; font-size: 12px; }
+
+/* TABS */
+.tabs { display: flex; border-bottom: 1px solid var(--border-light); margin-bottom: 10px; }
+.tab { padding: 6px 10px; font-size: 11px; cursor: pointer; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500; }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* INSERTED ITEMS */
+.ins-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #fafbfd; border: 1px solid var(--border-light); border-radius: var(--radius); margin-bottom: 4px; font-size: 11px; }
+.ins-num { font-size: 10px; color: var(--text-faint); min-width: 16px; }
+.ins-name { flex: 1; font-weight: 600; }
+.ins-type { font-size: 10px; color: var(--text-muted); }
+
+/* POLICY ITEM */
+.pol-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border-light); }
+.pol-item:last-child { border-bottom: none; }
+.pol-item input[type=checkbox] { margin-top: 2px; accent-color: var(--blue); }
+.pol-name { font-size: 12px; font-weight: 600; }
+.pol-note { font-size: 10px; color: var(--text-muted); line-height: 1.4; margin-top: 1px; }
+
+/* FW TOGGLE */
+.fw-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; width: fit-content; margin-bottom: 10px; }
+.fw-btn { padding: 4px 10px; font-size: 11px; font-weight: 500; cursor: pointer; background: #fff; border: none; color: var(--text-muted); font-family: inherit; }
+.fw-btn.active { background: var(--blue); color: #fff; }
+
+/* SEARCH */
+.search { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; font-family: inherit; color: var(--text); margin-bottom: 8px; }
+.search:focus { outline: none; border-color: var(--blue); }
+
+/* AI PANEL */
+.ai-box { border: 1px solid var(--blue-mid); border-radius: var(--radius-lg); background: var(--blue-light); padding: 10px; margin-bottom: 10px; }
+.ai-label { font-size: 10px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+.ai-output { font-size: 11px; line-height: 1.7; color: var(--text); white-space: pre-wrap; margin-top: 8px; padding: 8px; background: #fff; border-radius: var(--radius); border: 1px solid var(--border-light); min-height: 40px; max-height: 180px; overflow-y: auto; }
+.ai-spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* INFO BOX */
+.info { background: var(--blue-light); border: 1px solid #b5d4f4; border-radius: var(--radius); padding: 8px 10px; font-size: 11px; color: #0C447C; margin-bottom: 10px; line-height: 1.5; }
+.warn { background: var(--amber-bg); border: 1px solid #f5d78a; border-radius: var(--radius); padding: 8px 10px; font-size: 11px; color: var(--amber); margin-bottom: 10px; line-height: 1.5; }
+
+/* SETTINGS */
+.settings-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.settings-row label { font-size: 11px; font-weight: 600; color: var(--text-muted); min-width: 80px; }
+.settings-row input { flex: 1; padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 11px; font-family: inherit; }
+.settings-row input:focus { outline: none; border-color: var(--blue); }
+
+/* STATUS BAR */
+.statusbar { padding: 5px 12px; background: var(--navy); color: rgba(255,255,255,0.6); font-size: 10px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+.status-dot.red { background: #f87171; }
+.status-dot.amber { background: #fbbf24; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border-light); margin: 10px 0; }
+.empty { text-align: center; padding: 20px; color: var(--text-faint); font-size: 11px; }
+
+/* SCROLLBAR */
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">CROWE<span>Audit Report Builder</span></div>
+  <div class="topbar-nav">
+    <button class="tn active" onclick="nav('engagement')">Engagement</button>
+    <button class="tn" onclick="nav('opinion')">Opinion</button>
+    <button class="tn" onclick="nav('qualifications')">Qualifications</button>
+    <button class="tn" onclick="nav('paragraphs')">Paragraphs</button>
+    <button class="tn" onclick="nav('policies')">Policies</button>
+    <button class="tn" onclick="nav('ai')">AI Assistant</button>
+  </div>
+  <button class="topbar-settings" onclick="nav('settings')" title="Settings">⚙</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ENGAGEMENT -->
+  <div class="panel active" id="panel-engagement">
+    <div class="card">
+      <div class="card-title">Client Details</div>
+      <div class="fgrid">
+        <div class="frow"><label>Company Name</label><input id="company" placeholder="e.g. Huruelhi Investment Pvt Ltd" /></div>
+        <div class="frow"><label>Year End</label><input id="yearend" placeholder="31 December 2024" /></div>
+        <div class="frow"><label>Report Date</label><input id="reportdate" placeholder="4 May 2026" /></div>
+        <div class="frow"><label>Addressee</label><input id="addressee" placeholder="THE SHAREHOLDERS" /></div>
+      </div>
+      <div class="frow"><label>Financial Framework</label>
+        <select id="framework">
+          <option value="sme">IFRS for SMEs</option>
+          <option value="full">Full IFRS</option>
+          <option value="ipsas">IPSAS (Accrual Basis)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Engagement Partner</div>
+      <div class="fgrid">
+        <div class="frow"><label>Partner Name</label><input id="partner" placeholder="Hassan Mohamed" /></div>
+        <div class="frow"><label>Title</label><input id="partner_title" value="Managing Partner" /></div>
+        <div class="frow"><label>License No.</label><input id="license" placeholder="ICAM-FL-GX6" /></div>
+        <div class="frow"><label>AUT Reference</label><input id="aut" placeholder="AUT-XXX-2024" /></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Insert Options</div>
+      <div class="frow"><label>Page Numbers (SFP / SCI / etc.)</label>
+        <div class="fgrid">
+          <input id="pg_sfp" placeholder="SFP page e.g. 4" />
+          <input id="pg_sci" placeholder="SCI page e.g. 5" />
+          <input id="pg_sce" placeholder="SCE page e.g. 6" />
+          <input id="pg_scf" placeholder="SCF page e.g. 7" />
+          <input id="pg_notes_from" placeholder="Notes from page" />
+          <input id="pg_notes_to" placeholder="Notes to page" />
+        </div>
+      </div>
+      <button class="btn primary btn-block" onclick="insertFullReport()">⬇ Insert Full Auditor's Report at Cursor</button>
+    </div>
+  </div>
+
+  <!-- OPINION -->
+  <div class="panel" id="panel-opinion">
+    <div class="card">
+      <div class="card-title">Opinion Type</div>
+      <div class="op-card sel" onclick="selOp('unmodified',this)" id="op-unmodified">
+        <div class="op-title">Unmodified Opinion <span class="badge b-green">Clean</span></div>
+        <div class="op-desc">True and fair view — ISA 700. No modifications.</div>
+      </div>
+      <div class="op-card" onclick="selOp('qualified',this)" id="op-qualified">
+        <div class="op-title">Qualified Opinion <span class="badge b-amber">Modified</span></div>
+        <div class="op-desc">Except for the matter(s) described — ISA 705(a). Material but not pervasive.</div>
+      </div>
+      <div class="op-card" onclick="selOp('adverse',this)" id="op-adverse">
+        <div class="op-title">Adverse Opinion <span class="badge b-red">Modified</span></div>
+        <div class="op-desc">Does NOT present true and fair view — ISA 705(b). Material and pervasive.</div>
+      </div>
+      <div class="op-card" onclick="selOp('disclaimer',this)" id="op-disclaimer">
+        <div class="op-title">Disclaimer of Opinion <span class="badge b-purple">Modified</span></div>
+        <div class="op-desc">Unable to obtain sufficient evidence — ISA 705(c). Possible effects material and pervasive.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Going Concern</div>
+      <div class="frow"><label>Going Concern Status</label>
+        <select id="gc_status" onchange="gcToggle()">
+          <option value="none">No going concern issues</option>
+          <option value="mu">Material Uncertainty (ISA 570.22)</option>
+          <option value="modified">GC Issues + Modified Opinion</option>
+        </select>
+      </div>
+      <div id="gc_detail" style="display:none">
+        <div class="frow"><label>Note Reference(s)</label><input id="gc_note_ref" placeholder="e.g. Note 2.3 and Note 25" /></div>
+        <div class="frow"><label>Going Concern Description (for AI drafting)</label>
+          <textarea id="gc_desc" placeholder="Briefly describe the going concern condition — e.g. ban on vaping products, regulatory action, losses..."></textarea>
+        </div>
+        <button class="btn primary btn-block" onclick="aiDraftGC()" id="gc-draft-btn">✦ AI Draft Going Concern Paragraph</button>
+        <div id="gc_output" class="ai-output" style="display:none;margin-top:8px"></div>
+        <div style="margin-top:6px;display:none" id="gc_insert_row">
+          <button class="btn success btn-block" onclick="insertGCPara()">⬇ Insert at Cursor</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Insert Opinion Section Only</div>
+      <button class="btn primary btn-block" onclick="insertOpinionSection()">⬇ Insert Opinion + Basis Paragraphs at Cursor</button>
+    </div>
+  </div>
+
+  <!-- QUALIFICATIONS -->
+  <div class="panel" id="panel-qualifications">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('ql','library',this)">Library</div>
+      <div class="tab" onclick="switchTab('ql','ai',this)">AI Draft</div>
+      <div class="tab" onclick="switchTab('ql','added',this)">Added (<span id="qual-count">0</span>)</div>
+    </div>
+
+    <!-- LIBRARY TAB -->
+    <div id="ql-library">
+      <input class="search" placeholder="Search (inventory, receivables, lease...)" oninput="filterQuals(this.value)" />
+      <div id="qual-lib-list"></div>
+    </div>
+
+    <!-- AI DRAFT TAB -->
+    <div id="ql-ai" style="display:none">
+      <div class="ai-box">
+        <div class="ai-label">✦ AI Qualification Drafter</div>
+        <div class="frow"><label>Describe the Issue</label>
+          <textarea id="qual_issue" placeholder="e.g. Client did not allow us to observe year-end stock count for inventory of MVR 4.2 million. We also couldn't get confirmation for related party loans of MVR 2.1 million..."></textarea>
+        </div>
+        <div class="frow"><label>Balance / Note Reference (optional)</label><input id="qual_ref" placeholder="e.g. Note 7 — Inventories, MVR 4,235,000" /></div>
+        <button class="btn primary btn-block" onclick="aiDraftQual()">✦ Draft Qualification Paragraph</button>
+        <div id="qual_ai_out" class="ai-output" style="display:none;margin-top:8px"></div>
+        <div style="margin-top:6px;display:none" id="qual_ai_actions">
+          <div style="display:flex;gap:6px">
+            <button class="btn success" style="flex:1" onclick="insertQualFromAI()">⬇ Insert at Cursor</button>
+            <button class="btn" style="flex:1" onclick="addQualFromAI()">+ Add to List</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADDED TAB -->
+    <div id="ql-added" style="display:none">
+      <div id="added-quals-render"></div>
+      <div style="margin-top:8px">
+        <button class="btn primary btn-block" onclick="insertAllQuals()">⬇ Insert All Qualifications at Cursor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARAGRAPHS -->
+  <div class="panel" id="panel-paragraphs">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('pp','library',this)">Library</div>
+      <div class="tab" onclick="switchTab('pp','ai',this)">AI Draft</div>
+    </div>
+
+    <div id="pp-library">
+      <div id="para-lib-list"></div>
+    </div>
+
+    <div id="pp-ai" style="display:none">
+      <div class="ai-box">
+        <div class="ai-label">✦ AI Paragraph Drafter</div>
+        <div class="frow"><label>Paragraph Type</label>
+          <select id="para_type_ai">
+            <option>Emphasis of Matter</option>
+            <option>Key Audit Matter</option>
+            <option>Other Information (ISA 720)</option>
+            <option>Other Matters</option>
+            <option>Material Uncertainty — Going Concern</option>
+          </select>
+        </div>
+        <div class="frow"><label>Describe the Matter</label>
+          <textarea id="para_issue" placeholder="e.g. Revenue recognition for all-inclusive packages at the resort — IFRS 15 performance obligation split between room, F&B and activities..."></textarea>
+        </div>
+        <button class="btn primary btn-block" onclick="aiDraftPara()">✦ Draft Paragraph</button>
+        <div id="para_ai_out" class="ai-output" style="display:none;margin-top:8px"></div>
+        <div style="margin-top:6px;display:none" id="para_ai_actions">
+          <button class="btn success btn-block" onclick="insertParaFromAI()">⬇ Insert at Cursor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLICIES -->
+  <div class="panel" id="panel-policies">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('po','select',this)">Select</div>
+      <div class="tab" onclick="switchTab('po','ai',this)">AI Expand</div>
+      <div class="tab" onclick="switchTab('po','selected',this)">Selected (<span id="pol-count">0</span>)</div>
+    </div>
+
+    <div id="po-select">
+      <div class="fw-toggle">
+        <button class="fw-btn active" onclick="switchFW('sme',this)">IFRS for SMEs</button>
+        <button class="fw-btn" onclick="switchFW('full',this)">Full IFRS</button>
+      </div>
+      <input class="search" placeholder="Search policies..." oninput="filterPolicies(this.value)" />
+      <div id="pol-list"></div>
+    </div>
+
+    <div id="po-ai" style="display:none">
+      <div class="ai-box">
+        <div class="ai-label">✦ AI Policy Text Generator</div>
+        <div class="info">Select a policy from the library, then use AI to generate full Note text tailored to this client — including specific rates, methods, and company-specific details.</div>
+        <div class="frow"><label>Policy / Note</label>
+          <select id="pol_ai_type">
+            <option>Revenue Recognition</option>
+            <option>Property, Plant and Equipment</option>
+            <option>Inventories</option>
+            <option>Trade Receivables</option>
+            <option>Leases</option>
+            <option>Income Tax</option>
+            <option>Foreign Currency</option>
+            <option>Cash and Cash Equivalents</option>
+            <option>Trade Payables</option>
+            <option>Provisions</option>
+            <option>Employee Benefits</option>
+            <option>Borrowing Costs</option>
+            <option>Related Party Disclosures</option>
+            <option>Financial Instruments (IFRS 9)</option>
+            <option>Custom (describe below)</option>
+          </select>
+        </div>
+        <div class="frow"><label>Client-Specific Details</label>
+          <textarea id="pol_ai_detail" placeholder="e.g. Company uses FIFO for inventory, depreciates furniture at 10% and computers at 20%, functional currency MVR, BPT at 15%..."></textarea>
+        </div>
+        <div class="frow"><label>Framework</label>
+          <select id="pol_ai_fw"><option value="sme">IFRS for SMEs</option><option value="full">Full IFRS</option></select>
+        </div>
+        <button class="btn primary btn-block" onclick="aiGeneratePolicy()">✦ Generate Policy Note Text</button>
+        <div id="pol_ai_out" class="ai-output" style="display:none;margin-top:8px"></div>
+        <div style="margin-top:6px;display:none" id="pol_ai_actions">
+          <button class="btn success btn-block" onclick="insertPolicyFromAI()">⬇ Insert Policy Note at Cursor</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="po-selected" style="display:none">
+      <div id="sel-pol-list"></div>
+      <div class="divider"></div>
+      <div class="info">Policies will be inserted with auto-numbered headings (e.g. 3.1, 3.2...) and "(Continued...)" headers where they span pages. Set the note section number below.</div>
+      <div class="frow"><label>Note Section Number (e.g. 3 for "Note 3")</label><input id="pol_note_num" value="3" style="width:80px" /></div>
+      <button class="btn primary btn-block" onclick="insertAllPolicies()">⬇ Insert All Selected Policies at Cursor</button>
+    </div>
+  </div>
+
+  <!-- AI ASSISTANT -->
+  <div class="panel" id="panel-ai">
+    <div class="ai-box" style="border-color: var(--blue)">
+      <div class="ai-label">✦ General AI Assistant</div>
+      <div class="frow"><label>Ask anything about this audit</label>
+        <textarea id="ai_question" rows="3" placeholder="e.g. Draft a going concern paragraph for a resort that had a 40% revenue drop due to COVID... or: What ISA governs emphasis of matter paragraphs?"></textarea>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn primary" style="flex:1" onclick="aiAsk()">✦ Ask Claude</button>
+        <button class="btn" onclick="aiClear()">Clear</button>
+      </div>
+      <div id="ai_general_out" class="ai-output" style="display:none;margin-top:8px"></div>
+      <div style="margin-top:6px;display:none" id="ai_general_actions">
+        <button class="btn success btn-block" onclick="insertAIGeneral()">⬇ Insert Response at Cursor</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn btn-block" onclick="quickAction('Draft a comprehensive management responsibilities paragraph for an IFRS for SMEs audit report.')">Draft Management Responsibilities</button>
+        <button class="btn btn-block" onclick="quickAction('Draft the standard Auditor Responsibilities paragraph for an ISA-compliant audit report under ISA 700.')">Draft Auditor Responsibilities</button>
+        <button class="btn btn-block" onclick="quickAction('Explain the difference between an emphasis of matter paragraph and a key audit matter under ISA 706 and ISA 701.')">EOM vs KAM explained</button>
+        <button class="btn btn-block" onclick="quickAction('What are the ISA 705 conditions that distinguish a qualified opinion from an adverse opinion?')">Qualified vs Adverse — ISA 705</button>
+        <button class="btn btn-block" onclick="quickAction('List all ISA 706 prescribed additional paragraph types and when each is required.')">ISA 706 paragraph types</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="panel" id="panel-settings">
+    <div class="card">
+      <div class="card-title">API Configuration</div>
+      <div class="frow"><label>Anthropic API Key</label>
+        <input type="password" id="api_key" placeholder="sk-ant-..." />
+      </div>
+      <button class="btn primary" onclick="saveKey()">Save Key</button>
+      <div id="key-status" style="margin-top:6px;font-size:11px;color:var(--text-muted)"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Firm Details</div>
+      <div class="frow"><label>Firm Name</label><input id="firm_name" value="Crowe Maldives LLP" /></div>
+      <div class="frow"><label>Firm Address Line 1</label><input id="firm_addr1" value="Ma. Favorite, 7th Floor, Chaandhanee Magu" /></div>
+      <div class="frow"><label>Firm Address Line 2</label><input id="firm_addr2" value="Male', Republic of Maldives" /></div>
+      <div class="frow"><label>Firm Phone</label><input id="firm_phone" value="+960 330 9585" /></div>
+      <button class="btn primary" onclick="saveFirmDetails()">Save Firm Details</button>
+    </div>
+    <div class="card">
+      <div class="card-title">About</div>
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.7">
+        <b>Crowe Audit Report Builder</b> v1.0<br>
+        ISA-compliant audit report generation for Word.<br>
+        Powered by Claude (Anthropic).<br><br>
+        For support, contact the engagement team.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="status-dot" id="status-dot"></div>
+  <span id="status-text">Ready</span>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────
+   DATA
+───────────────────────────────────────────── */
+const QUALS = [
+  {id:'inv_obs',cat:'Inventory',title:'Inventory — Physical Observation Not Performed',tags:['inventory','count','observation'],
+  text:`The Company has recognised MVR [AMOUNT] as inventories under Note [NOTE]. We did not observe the counting of physical inventories as of [DATE], and were therefore unable to satisfy ourselves regarding the existence of inventories at the reporting date. Furthermore, we identified a material discrepancy between the inventory valuation report and the inventory value reported in the financial statements as of [DATE]. Accordingly, we were unable to verify the completeness and valuation of inventories. Consequently, we were unable to determine whether adjustments might have been necessary to inventories, cost of sales, statement of financial position, statement of comprehensive income, statement of cash flows, and statement of changes in equity.`},
+  {id:'inv_val',cat:'Inventory',title:'Inventory — Valuation Dispute',tags:['inventory','valuation','NRV'],
+  text:`The Company has recognised MVR [AMOUNT] as inventories under Note [NOTE]. We were unable to verify the basis of valuation of inventories as the Company has not provided sufficient supporting documentation to confirm that inventories are stated at the lower of cost and net realisable value in accordance with [IFRS for SMEs Section 13 / IAS 2]. Consequently, we were unable to determine whether any adjustments might have been necessary to inventories, cost of sales, and the statement of comprehensive income.`},
+  {id:'rp_conf',cat:'Related Parties',title:'Related Party Balances — Confirmations Unavailable',tags:['related party','confirmation'],
+  text:`The Company has recognised MVR [AMOUNT] as amounts due to related parties under Note [NOTE]. We were unable to verify the completeness, accuracy and valuation of related party balances due to unavailability of confirmations from the related parties. Consequently, we were unable to determine whether any adjustments may have been necessary to the statement of financial position, statement of comprehensive income, statement of cash flows, and statement of changes in equity.`},
+  {id:'rp_disc',cat:'Related Parties',title:'Related Party Transactions — Inadequate Disclosure',tags:['related party','disclosure'],
+  text:`The Company has entered into transactions with related parties as disclosed in Note [NOTE]. However, the disclosures provided are incomplete and do not meet the requirements of [IFRS for SMEs Section 33 / IAS 24]. Specifically, the nature of the related party relationship, the amount of outstanding balances, and the terms and conditions of the transactions have not been adequately disclosed. The effect of this inadequate disclosure on the financial statements cannot be determined.`},
+  {id:'recv_ecl',cat:'Receivables',title:'Trade Receivables — ECL / Impairment Not Assessed',tags:['receivables','ECL','impairment'],
+  text:`The Company has recognised MVR [AMOUNT] as trade receivables under Note [NOTE]. The Company has not performed an adequate assessment of expected credit losses on these balances, and the carrying amount may overstate the recoverable amount of receivables. We were unable to verify the recoverability of these balances. Consequently, we were unable to determine whether adjustments might have been necessary to trade receivables, impairment expense, and equity.`},
+  {id:'ppe_dep',cat:'PPE',title:'PPE — Inadequate Depreciation',tags:['PPE','depreciation'],
+  text:`The Company has recognised MVR [AMOUNT] as property, plant and equipment under Note [NOTE]. The Company has applied depreciation rates that, in our view, do not reflect the estimated useful lives of the assets. As a result, accumulated depreciation and the carrying amount of property, plant and equipment are likely to be misstated. The effect of this departure from [IFRS for SMEs Section 17 / IAS 16] on the financial statements has not been quantified.`},
+  {id:'ppe_reval',cat:'PPE',title:'PPE — Revaluation Without Qualified Valuer',tags:['PPE','revaluation'],
+  text:`The Company has revalued its property, plant and equipment to MVR [AMOUNT] under Note [NOTE]. The revaluation was not performed by an independent qualified valuer and we were unable to satisfy ourselves as to the basis and appropriateness of the revaluation. Consequently, we were unable to determine whether adjustments might be necessary to property, plant and equipment, the revaluation reserve, and the statement of comprehensive income.`},
+  {id:'rev_recog',cat:'Revenue',title:'Revenue Recognition — Performance Obligations',tags:['revenue','IFRS 15'],
+  text:`The Company has recognised MVR [AMOUNT] as revenue for the year under Note [NOTE]. We were unable to verify that revenue has been recognised in accordance with the applicable financial reporting framework, specifically with respect to the identification of performance obligations and the timing of revenue recognition. Consequently, we were unable to determine whether adjustments might have been necessary to revenue, related balances, and equity.`},
+  {id:'borrow',cat:'Borrowings',title:'Borrowings — Covenant Breach Not Disclosed',tags:['borrowings','covenants'],
+  text:`The Company has recognised MVR [AMOUNT] as long-term borrowings under Note [NOTE]. The Company has breached certain financial covenants associated with these borrowings. In accordance with [IFRS for SMEs Section 22 / IAS 1], these borrowings should be classified as current liabilities. The non-current classification overstates non-current liabilities by MVR [AMOUNT] and understates current liabilities by the same amount.`},
+  {id:'tax',cat:'Taxation',title:'Deferred Tax — Not Recognised',tags:['tax','deferred tax','BPT'],
+  text:`The Company has not recognised deferred tax in its financial statements. We have determined that temporary differences exist which require the recognition of a deferred tax liability/asset under [IFRS for SMEs Section 29 / IAS 12]. The failure to recognise deferred tax results in a misstatement of the tax expense and deferred tax balance in the financial statements.`},
+  {id:'lease',cat:'Leases',title:'Operating Lease — Not Recognised on Balance Sheet',tags:['lease','IFRS 16','right-of-use'],
+  text:`The Company has entered into lease agreements for [DESCRIPTION] with annual payments of MVR [AMOUNT] per annum. In accordance with IFRS 16, the Company is required to recognise a right-of-use asset and corresponding lease liability. The Company has not made these recognitions and has continued to expense lease payments through profit or loss. The effect of this departure from IFRS 16 on the financial statements is material.`},
+  {id:'scope',cat:'Scope Limitation',title:'General Scope Limitation — Records Unavailable',tags:['scope','limitation','evidence'],
+  text:`The Company was unable to provide us with [DESCRIPTION OF RECORDS] for the year ended [DATE]. In the absence of this information, we were unable to perform the audit procedures necessary to verify the completeness and accuracy of [AFFECTED BALANCES]. Consequently, we were unable to determine whether adjustments might have been necessary to the financial statements.`},
+  {id:'fraud',cat:'Fraud',title:'Unsupported Journal Entries',tags:['fraud','journal entries'],
+  text:`During our audit, we identified journal entries totalling MVR [AMOUNT] that appear to have been posted without adequate supporting documentation or appropriate authorisation. These entries relate to [DESCRIPTION]. We were unable to satisfy ourselves as to the appropriateness of these adjustments.`},
+  {id:'gc_disc',cat:'Going Concern',title:'Going Concern — Inadequate Disclosure',tags:['going concern','disclosure'],
+  text:`The financial statements have been prepared on the going concern basis of accounting. However, as disclosed in Note [NOTE], [DESCRIPTION OF CONDITIONS]. In our view, the disclosures in the financial statements regarding these conditions are inadequate and do not fully reflect the material uncertainty that casts significant doubt on the Company's ability to continue as a going concern.`}
+];
+
+const ADD_PARAS = [
+  {id:'eom_gc',type:'Emphasis of Matter',isa:'ISA 706.6',title:'EOM — Going Concern',
+  text:`We draw attention to Note [NOTE] in the financial statements, which indicates that [DESCRIPTION]. These events or conditions indicate that a material uncertainty exists that may cast significant doubt on the Company's ability to continue as a going concern. Our opinion is not modified in respect of this matter.`},
+  {id:'eom_restate',type:'Emphasis of Matter',isa:'ISA 706.6 / IAS 8',title:'EOM — Prior Period Restatement',
+  text:`We draw attention to Note [NOTE] in the financial statements which describes that the Company has restated comparative figures for the year ended [PRIOR YEAR DATE] as a result of [DESCRIPTION]. Our opinion is not modified in respect of this matter.`},
+  {id:'eom_subsequent',type:'Emphasis of Matter',isa:'ISA 706.6 / ISA 560',title:'EOM — Subsequent Event',
+  text:`We draw attention to Note [NOTE] in the financial statements which describes the effects of [SUBSEQUENT EVENT] that occurred after the reporting date. Our opinion is not modified in respect of this matter.`},
+  {id:'eom_litigation',type:'Emphasis of Matter',isa:'ISA 706.6',title:'EOM — Significant Litigation',
+  text:`We draw attention to Note [NOTE] in the financial statements which describes [LITIGATION/CLAIM] against the Company. The ultimate outcome of this matter cannot presently be determined. Our opinion is not modified in respect of this matter.`},
+  {id:'eom_regulation',type:'Emphasis of Matter',isa:'ISA 706.6',title:'EOM — Regulatory Change',
+  text:`We draw attention to Note [NOTE] in the financial statements which describes the impact of [REGULATORY CHANGE] on the Company's operations. Management is assessing the financial impact and exploring mitigation strategies. Our opinion is not modified in respect of this matter.`},
+  {id:'kam_rev',type:'Key Audit Matter',isa:'ISA 701',title:'KAM — Revenue Recognition',
+  text:`Revenue recognition — MVR [AMOUNT]\n\nRefer to Note [NOTE] for the accounting policy and disclosures on revenue.\n\nWhy this was a key audit matter: Revenue of MVR [AMOUNT] represents the single largest item in the statement of comprehensive income and is subject to inherent risk given [complexity / volume / override risk].\n\nHow we addressed it: We obtained an understanding of the revenue recognition process and tested a sample of transactions against performance obligations. We also performed cut-off testing at year end. Based on our procedures, we found revenue to be consistent with the applicable framework.`},
+  {id:'kam_ppe',type:'Key Audit Matter',isa:'ISA 701',title:'KAM — PPE Valuation / Impairment',
+  text:`Valuation and impairment of property, plant and equipment — MVR [AMOUNT]\n\nRefer to Note [NOTE].\n\nWhy this was a key audit matter: PPE represents [X]% of total assets and involves significant management judgement in estimating useful lives, residual values, and assessing impairment indicators.\n\nHow we addressed it: We assessed impairment indicators, tested depreciation calculations, reviewed useful lives, and obtained management's impairment assessment.`},
+  {id:'kam_ecl',type:'Key Audit Matter',isa:'ISA 701 / IFRS 9',title:'KAM — Expected Credit Losses',
+  text:`Impairment of trade receivables — MVR [AMOUNT]\n\nRefer to Note [NOTE].\n\nWhy this was a key audit matter: ECL measurement requires significant judgement involving assumptions about credit quality and forward-looking economic conditions.\n\nHow we addressed it: We evaluated management's ECL methodology, tested completeness and accuracy of the receivables aging analysis, and assessed the reasonableness of key assumptions.`},
+  {id:'om_other_info',type:'Other Information',isa:'ISA 720',title:'Other Information — ISA 720',
+  text:`Management is responsible for the other information. The other information comprises [the Directors' Report / Annual Report] but does not include the financial statements and our auditor's report thereon.\n\nOur opinion on the financial statements does not cover the other information and we do not express any form of assurance conclusion thereon.\n\nIn connection with our audit, our responsibility is to read the other information and consider whether it is materially inconsistent with the financial statements or our knowledge obtained in the audit. We have nothing to report in this regard.`},
+  {id:'om_comparative',type:'Other Matters',isa:'ISA 706.8',title:'Other Matters — Comparative Figures / Prior Auditor',
+  text:`The financial statements of [COMPANY] for the year ended [PRIOR YEAR DATE] were audited by another auditor who expressed an unmodified opinion on [DATE]. As part of our audit, we reviewed the comparative figures and found them consistent with the prior year financial statements.`},
+  {id:'om_legal',type:'Other Matters',isa:'ISA 706.8',title:'Other Matters — Legal Reporting Requirements',
+  text:`In accordance with [RELEVANT LAW/REGULATION], we also report that: (a) we have obtained all the information and explanations which, to the best of our knowledge and belief, were necessary for the purposes of our audit; (b) in our opinion, proper books of account have been kept by the Company; and (c) the financial statements are in agreement with the books of account.`},
+  {id:'om_prior_resolved',type:'Other Matters',isa:'ISA 706.8',title:'Other Matters — Prior Year Qualification Resolved',
+  text:`Our audit report for the year ended [PRIOR YEAR DATE] included a qualified opinion with respect to [DESCRIPTION]. As described in Note [NOTE], the matter has been resolved in the current year. Our opinion on the current year financial statements is unmodified with respect to this matter.`}
+];
+
+const POLICIES = {
+  sme:[
+    {id:'basis_sme',name:'Basis of Preparation',note:'IFRS for SMEs — going concern; functional currency MVR; rounding'},
+    {id:'rev_sme',name:'Revenue Recognition',note:'Section 23 — goods delivered; stage of completion for services'},
+    {id:'tax_sme',name:'Income Tax (incl. Deferred Tax)',note:'Section 29 — temporary differences; BPT at 15%'},
+    {id:'ppe_sme',name:'Property, Plant and Equipment',note:'Section 17 — cost model; straight-line depreciation with rates'},
+    {id:'intang_sme',name:'Intangible Assets',note:'Section 18 — purchased software; amortisation rates'},
+    {id:'impair_sme',name:'Impairment of Assets',note:'Section 27 — annual indicator review for PPE; NRV for inventory'},
+    {id:'finimpair_sme',name:'Impairment of Financial Assets',note:'Section 11 — objective evidence at each reporting date'},
+    {id:'inv_sme',name:'Inventories',note:'Section 13 — lower of cost (FIFO/weighted avg) and NRV'},
+    {id:'recv_sme',name:'Trade and Other Receivables',note:'Section 11 — amortised cost; impairment on objective evidence'},
+    {id:'cash_sme',name:'Cash and Cash Equivalents',note:'Demand deposits + ≤3 month instruments; overdrafts as current'},
+    {id:'payables_sme',name:'Trade Payables',note:'Section 11 — undiscounted; FX at reporting date rate'},
+    {id:'prov_sme',name:'Other Liabilities and Provisions',note:'Section 21 — present obligation; probable; reliable estimate'},
+    {id:'fx_sme',name:'Foreign Currency Transactions',note:'Section 30 — transaction date rate; monetary items at closing rate'},
+    {id:'lease_sme',name:'Leases',note:'Section 20 — finance vs. operating distinction retained'},
+    {id:'govt_sme',name:'Government Grants',note:'Section 24 — recognised when conditions probable of being met'},
+    {id:'emp_sme',name:'Employee Benefits',note:'Section 28 — short-term benefits; retirement obligations'},
+    {id:'borrow_sme',name:'Borrowing Costs',note:'Section 25 — all borrowing costs expensed as incurred'},
+    {id:'relp_sme',name:'Related Party Disclosures',note:'Section 33 — key management; controlling parties; subsidiaries'},
+    {id:'cashflow_sme',name:'Cash Flow Statement',note:'Indirect method'},
+  ],
+  full:[
+    {id:'basis_full',name:'Basis of Preparation',note:'IFRS — going concern; functional currency; rounding'},
+    {id:'rev_full',name:'Revenue — IFRS 15 (5-Step Model)',note:'Identify contract; performance obligations; transaction price; allocation; recognition'},
+    {id:'tax_full',name:'Income Tax — IAS 12',note:'Current tax; deferred tax; temporary differences; unrecognised DTA'},
+    {id:'ppe_full',name:'PPE — IAS 16',note:'Cost or revaluation model; component accounting; dismantlement costs'},
+    {id:'intang_full',name:'Intangible Assets — IAS 38',note:'Identifiable; controlled; development costs capitalised if criteria met'},
+    {id:'inv_full',name:'Inventories — IAS 2',note:'Lower of cost and NRV; FIFO or weighted average; absorption costing'},
+    {id:'recv_full',name:'Financial Assets — IFRS 9',note:'Amortised cost; ECL (12-month or lifetime); simplified approach'},
+    {id:'fi_full',name:'Financial Instruments — IFRS 9',note:'Classification: amortised cost / FVOCI / FVTPL; ECL impairment; hedge accounting'},
+    {id:'cash_full',name:'Cash and Cash Equivalents — IAS 7',note:'Highly liquid; ≤3 months original maturity; overdrafts as current'},
+    {id:'lease_full',name:'Leases — IFRS 16',note:'All leases on balance sheet (ROU + liability); short-term and low-value exemptions'},
+    {id:'impair_full',name:'Impairment — IAS 36',note:'Annual test for goodwill/indefinite; indicators for others; CGU'},
+    {id:'prov_full',name:'Provisions and Contingencies — IAS 37',note:'Present obligation; probable; onerous contracts; restructuring'},
+    {id:'emp_full',name:'Employee Benefits — IAS 19',note:'Short-term; post-employment (DC/DB); termination; other long-term'},
+    {id:'fx_full',name:'Foreign Currency — IAS 21',note:'Functional currency; translation of foreign operations; closing rate'},
+    {id:'invp_full',name:'Investment Property — IAS 40',note:'Fair value (P&L) or cost model; transfers; classification criteria'},
+    {id:'borrow_full',name:'Borrowing Costs — IAS 23',note:'Capitalise for qualifying assets; all others expensed'},
+    {id:'share_full',name:'Share-Based Payments — IFRS 2',note:'Fair value at grant date; equity vs. cash-settled; vesting conditions'},
+    {id:'relp_full',name:'Related Party Disclosures — IAS 24',note:'Key management; control relationships; transactions and balances'},
+    {id:'govt_full',name:'Government Grants — IAS 20',note:'Recognised when conditions met; income approach or netted from asset'},
+    {id:'eps_full',name:'Earnings Per Share — IAS 33',note:'Basic and diluted EPS; weighted average shares; options (diluted only)'},
+  ]
+};
+
+/* ─────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────── */
+let state = {
+  opinion: 'unmodified',
+  fw: 'sme',
+  addedQuals: [],
+  selectedPols: { sme: [], full: [] },
+  lastAIOutput: { qual: '', para: '', policy: '', general: '', gc: '' }
+};
+
+/* ─────────────────────────────────────────────
+   OFFICE.JS INIT
+───────────────────────────────────────────── */
+Office.onReady(() => {
+  loadSettings();
+  renderQualLib();
+  renderParaLib();
+  renderPolList();
+  updateStatus('Ready', true);
+});
+
+/* ─────────────────────────────────────────────
+   NAVIGATION
+───────────────────────────────────────────── */
+function nav(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tn').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.tn').forEach(t => {
+    if (t.getAttribute('onclick') && t.getAttribute('onclick').includes("'" + name + "'")) t.classList.add('active');
+  });
+}
+
+function switchTab(group, tab, el) {
+  document.querySelectorAll('#panel-' + group + ' .tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const prefixes = { ql: ['library','ai','added'], pp: ['library','ai'], po: ['select','ai','selected'] };
+  (prefixes[group] || []).forEach(t => {
+    const el2 = document.getElementById(group + '-' + t);
+    if (el2) el2.style.display = 'none';
+  });
+  const target = document.getElementById(group + '-' + tab);
+  if (target) target.style.display = 'block';
+  if (group === 'ql' && tab === 'added') renderAddedQuals();
+  if (group === 'po' && tab === 'selected') renderSelectedPolicies();
+}
+
+/* ─────────────────────────────────────────────
+   SETTINGS
+───────────────────────────────────────────── */
+function saveKey() {
+  const k = document.getElementById('api_key').value.trim();
+  if (!k) return;
+  localStorage.setItem('crowe_api_key', k);
+  document.getElementById('key-status').textContent = 'Key saved.';
+  updateStatus('API key saved', true);
+}
+function saveFirmDetails() {
+  ['firm_name','firm_addr1','firm_addr2','firm_phone'].forEach(id => {
+    localStorage.setItem('crowe_' + id, document.getElementById(id).value);
+  });
+  updateStatus('Firm details saved', true);
+}
+function loadSettings() {
+  const k = localStorage.getItem('crowe_api_key');
+  if (k) { document.getElementById('api_key').value = k; document.getElementById('key-status').textContent = 'Key loaded from storage.'; }
+  ['firm_name','firm_addr1','firm_addr2','firm_phone'].forEach(id => {
+    const v = localStorage.getItem('crowe_' + id);
+    if (v) document.getElementById(id).value = v;
+  });
+}
+function getKey() { return localStorage.getItem('crowe_api_key') || ''; }
+function getFirmName() { return document.getElementById('firm_name').value || 'Crowe Maldives LLP'; }
+function g(id) { return (document.getElementById(id) || {}).value || ''; }
+
+/* ─────────────────────────────────────────────
+   STATUS BAR
+───────────────────────────────────────────── */
+function updateStatus(msg, ok) {
+  document.getElementById('status-text').textContent = msg;
+  const dot = document.getElementById('status-dot');
+  dot.className = 'status-dot' + (ok === false ? ' red' : ok === 'amber' ? ' amber' : '');
+}
+
+/* ─────────────────────────────────────────────
+   OPINION
+───────────────────────────────────────────── */
+function selOp(type, el) {
+  state.opinion = type;
+  document.querySelectorAll('.op-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function gcToggle() {
+  const v = g('gc_status');
+  document.getElementById('gc_detail').style.display = v !== 'none' ? 'block' : 'none';
+}
+
+/* ─────────────────────────────────────────────
+   QUALIFICATIONS LIBRARY
+───────────────────────────────────────────── */
+function renderQualLib(filter) {
+  const items = filter
+    ? QUALS.filter(q => q.title.toLowerCase().includes(filter) || q.tags.some(t => t.includes(filter)) || q.cat.toLowerCase().includes(filter))
+    : QUALS;
+  document.getElementById('qual-lib-list').innerHTML = items.map(q => {
+    const added = state.addedQuals.find(a => a.id === q.id);
+    return `<div class="lib-item">
+      <div class="lib-header" onclick="toggleLib('ql_${q.id}')">
+        <span class="lib-title">${q.title}</span>
+        <span class="lib-tag">${q.cat}</span>
+        ${added ? '<span class="badge b-green" style="font-size:9px">Added</span>' : ''}
+        <span class="lib-arrow" id="arr_ql_${q.id}">▼</span>
+      </div>
+      <div class="lib-body" id="ql_${q.id}">${q.text}</div>
+      <div class="lib-actions" id="qla_${q.id}">
+        ${added
+          ? `<button class="btn danger-sm" onclick="removeQual('${q.id}')">Remove</button>`
+          : `<button class="btn primary sm" onclick="addQualFromLib('${q.id}')">Add to Report</button>`}
+        <button class="btn sm" onclick="insertQualDirect('${q.id}')">⬇ Insert Now</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterQuals(v) { renderQualLib(v.toLowerCase()); }
+
+function toggleLib(id) {
+  const body = document.getElementById(id);
+  const act = document.getElementById(id.replace('ql_','qla_').replace('pp_','ppa_'));
+  const arr = document.getElementById('arr_' + id);
+  if (body) body.classList.toggle('open');
+  if (act) act.classList.toggle('open');
+  if (arr) arr.classList.toggle('open');
+}
+
+function addQualFromLib(id) {
+  const q = QUALS.find(x => x.id === id);
+  if (q && !state.addedQuals.find(a => a.id === id)) {
+    state.addedQuals.push({ ...q, customText: q.text });
+    document.getElementById('qual-count').textContent = state.addedQuals.length;
+    renderQualLib(g('qual-search'));
+  }
+}
+function removeQual(id) {
+  state.addedQuals = state.addedQuals.filter(q => q.id !== id);
+  document.getElementById('qual-count').textContent = state.addedQuals.length;
+  renderQualLib();
+  renderAddedQuals();
+}
+
+function renderAddedQuals() {
+  const el = document.getElementById('added-quals-render');
+  if (!state.addedQuals.length) { el.innerHTML = '<div class="empty">No qualifications added. Use the Library tab.</div>'; return; }
+  el.innerHTML = state.addedQuals.map((q, i) => `
+    <div class="lib-item" style="margin-bottom:8px">
+      <div class="lib-header">
+        <span class="lib-title">${i + 1}. ${q.title}</span>
+        <button class="btn danger-sm" onclick="removeQual('${q.id}')">×</button>
+      </div>
+      <div class="lib-body open">
+        <textarea style="width:100%;font-size:11px;line-height:1.65;border:1px solid var(--border);border-radius:var(--radius);padding:6px;font-family:inherit;resize:vertical;min-height:80px;background:#fff;color:var(--text)" onchange="updateQualText('${q.id}',this.value)">${q.customText || q.text}</textarea>
+      </div>
+    </div>`).join('');
+}
+function updateQualText(id, v) { const q = state.addedQuals.find(x => x.id === id); if (q) q.customText = v; }
+
+/* ─────────────────────────────────────────────
+   PARAGRAPHS LIBRARY
+───────────────────────────────────────────── */
+function renderParaLib() {
+  const types = [...new Set(ADD_PARAS.map(p => p.type))];
+  document.getElementById('para-lib-list').innerHTML = types.map(type => {
+    const items = ADD_PARAS.filter(p => p.type === type);
+    return `<div style="margin-bottom:10px">
+      <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">${type}</div>
+      ${items.map(p => `<div class="lib-item">
+        <div class="lib-header" onclick="toggleLib('pp_${p.id}')">
+          <span class="lib-title">${p.title}</span>
+          <span class="lib-tag">${p.isa}</span>
+          <span class="lib-arrow" id="arr_pp_${p.id}">▼</span>
+        </div>
+        <div class="lib-body" id="pp_${p.id}">${p.text}</div>
+        <div class="lib-actions" id="ppa_${p.id}">
+          <button class="btn success sm" onclick="insertParaDirect('${p.id}')">⬇ Insert at Cursor</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────────
+   POLICIES
+───────────────────────────────────────────── */
+function switchFW(fw, btn) {
+  state.fw = fw;
+  document.querySelectorAll('.fw-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPolList();
+}
+function renderPolList(filter) {
+  const items = POLICIES[state.fw].filter(p => !filter || p.name.toLowerCase().includes(filter) || p.note.toLowerCase().includes(filter));
+  const sel = state.selectedPols[state.fw];
+  document.getElementById('pol-list').innerHTML = items.map(p => `
+    <div class="pol-item">
+      <input type="checkbox" ${sel.includes(p.id) ? 'checked' : ''} onchange="togglePol('${p.id}')" />
+      <div>
+        <div class="pol-name">${p.name}</div>
+        <div class="pol-note">${p.note}</div>
+      </div>
+    </div>`).join('');
+  updatePolCount();
+}
+function filterPolicies(v) { renderPolList(v.toLowerCase()); }
+function togglePol(id) {
+  const sel = state.selectedPols[state.fw];
+  const i = sel.indexOf(id);
+  if (i >= 0) sel.splice(i, 1); else sel.push(id);
+  updatePolCount();
+}
+function updatePolCount() {
+  document.getElementById('pol-count').textContent = state.selectedPols.sme.length + state.selectedPols.full.length;
+}
+function renderSelectedPolicies() {
+  const all = [
+    ...state.selectedPols.sme.map(id => POLICIES.sme.find(p => p.id === id)).filter(Boolean),
+    ...state.selectedPols.full.map(id => POLICIES.full.find(p => p.id === id)).filter(Boolean)
+  ];
+  const el = document.getElementById('sel-pol-list');
+  if (!all.length) { el.innerHTML = '<div class="empty">No policies selected.</div>'; return; }
+  el.innerHTML = all.map((p, i) => `
+    <div class="ins-item">
+      <span class="ins-num">${i + 1}.</span>
+      <span class="ins-name">${p.name}</span>
+      <button class="btn danger-sm" onclick="removePol('${p.id}')">×</button>
+    </div>`).join('');
+}
+function removePol(id) {
+  ['sme','full'].forEach(fw => { state.selectedPols[fw] = state.selectedPols[fw].filter(x => x !== id); });
+  renderSelectedPolicies();
+  updatePolCount();
+}
+
+/* ─────────────────────────────────────────────
+   CLAUDE API
+───────────────────────────────────────────── */
+async function callClaude(prompt, system) {
+  const key = getKey();
+  if (!key) { alert('Please add your Anthropic API key in Settings.'); return null; }
+  const sysPrompt = system || `You are an expert ISA-compliant audit report drafter for Crowe Maldives LLP. You produce precise, professional audit report language consistent with ISA standards (ISA 700, ISA 705, ISA 706, ISA 570, ISA 701, ISA 720) and the applicable financial reporting framework (IFRS for SMEs, Full IFRS, or IPSAS). Financial figures are in Maldivian Rufiyaa (MVR). Keep responses concise, professional, and audit-report ready. Do not use markdown formatting — plain text only.`;
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: sysPrompt, messages: [{ role: 'user', content: prompt }] })
+  });
+  if (!resp.ok) { const e = await resp.json(); throw new Error(e.error?.message || 'API error'); }
+  const data = await resp.json();
+  return data.content?.[0]?.text || '';
+}
+
+async function aiDraftQual() {
+  const issue = g('qual_issue');
+  const ref = g('qual_ref');
+  if (!issue) { alert('Describe the audit issue first.'); return; }
+  const company = g('company') || '[COMPANY]';
+  const fw = g('framework') === 'full' ? 'Full IFRS' : g('framework') === 'ipsas' ? 'IPSAS' : 'IFRS for SMEs';
+  updateStatus('AI drafting qualification...', 'amber');
+  showAILoading('qual_ai_out');
+  try {
+    const text = await callClaude(`Draft a professional ISA-compliant qualification paragraph for the audit report of ${company} (framework: ${fw}).
+
+Issue: ${issue}
+${ref ? 'Balance/Note reference: ' + ref : ''}
+
+The paragraph should follow the standard structure: what was recognised, what we were unable to do, why, and the consequence (what we cannot determine). Use "MVR" for currency. Be specific. Write one complete paragraph or numbered paragraphs if multiple issues are described. Do not include a heading — just the paragraph text.`);
+    if (text) {
+      state.lastAIOutput.qual = text;
+      document.getElementById('qual_ai_out').textContent = text;
+      document.getElementById('qual_ai_out').style.display = 'block';
+      document.getElementById('qual_ai_actions').style.display = 'block';
+      updateStatus('Done', true);
+    }
+  } catch (e) { document.getElementById('qual_ai_out').textContent = 'Error: ' + e.message; document.getElementById('qual_ai_out').style.display = 'block'; updateStatus('API error', false); }
+}
+
+async function aiDraftPara() {
+  const type = g('para_type_ai');
+  const issue = g('para_issue');
+  if (!issue) { alert('Describe the matter first.'); return; }
+  const company = g('company') || '[COMPANY]';
+  const fw = g('framework') === 'full' ? 'Full IFRS' : 'IFRS for SMEs';
+  updateStatus('AI drafting paragraph...', 'amber');
+  showAILoading('para_ai_out');
+  try {
+    const text = await callClaude(`Draft a "${type}" paragraph for the audit report of ${company} (${fw}).
+
+Matter: ${issue}
+
+Follow ISA requirements exactly for this paragraph type. For Key Audit Matters (ISA 701), include: why it was identified as a KAM, and how it was addressed in the audit. For Emphasis of Matter (ISA 706), include the note reference and confirm the opinion is not modified. Keep it professional and report-ready. Plain text, no markdown, no heading.`);
+    if (text) {
+      state.lastAIOutput.para = text;
+      document.getElementById('para_ai_out').textContent = text;
+      document.getElementById('para_ai_out').style.display = 'block';
+      document.getElementById('para_ai_actions').style.display = 'block';
+      updateStatus('Done', true);
+    }
+  } catch (e) { document.getElementById('para_ai_out').textContent = 'Error: ' + e.message; document.getElementById('para_ai_out').style.display = 'block'; updateStatus('API error', false); }
+}
+
+async function aiGeneratePolicy() {
+  const polType = g('pol_ai_type');
+  const detail = g('pol_ai_detail');
+  const fw = g('pol_ai_fw') === 'full' ? 'Full IFRS' : 'IFRS for SMEs';
+  const company = g('company') || '[COMPANY]';
+  updateStatus('AI generating policy...', 'amber');
+  showAILoading('pol_ai_out');
+  try {
+    const text = await callClaude(`Write the full accounting policy note text for "${polType}" for the financial statements of ${company} under ${fw}.
+
+${detail ? 'Client-specific details: ' + detail : ''}
+
+Write complete, publication-ready accounting policy note text as it would appear in the financial statements — not a template, actual text. Include all required disclosures for this policy under the framework. Use "the Company" to refer to the entity. Currency is MVR. No markdown, no brackets for optional text — make definitive choices based on the details provided. Plain text only.`);
+    if (text) {
+      state.lastAIOutput.policy = text;
+      document.getElementById('pol_ai_out').textContent = text;
+      document.getElementById('pol_ai_out').style.display = 'block';
+      document.getElementById('pol_ai_actions').style.display = 'block';
+      updateStatus('Done', true);
+    }
+  } catch (e) { document.getElementById('pol_ai_out').textContent = 'Error: ' + e.message; document.getElementById('pol_ai_out').style.display = 'block'; updateStatus('API error', false); }
+}
+
+async function aiDraftGC() {
+  const desc = g('gc_desc');
+  const noteRef = g('gc_note_ref') || 'Note [X]';
+  const company = g('company') || '[COMPANY]';
+  const yearend = g('yearend') || '[DATE]';
+  if (!desc) { alert('Describe the going concern condition first.'); return; }
+  updateStatus('AI drafting GC paragraph...', 'amber');
+  showAILoading('gc_output');
+  document.getElementById('gc_output').style.display = 'block';
+  try {
+    const text = await callClaude(`Draft a "Material Uncertainty Related to Going Concern" section for the audit report of ${company}, year ended ${yearend}.
+
+Note reference: ${noteRef}
+Condition: ${desc}
+
+Per ISA 570.22, this section should: draw attention to the note, describe the condition causing the uncertainty, state that a material uncertainty exists, confirm the opinion is not modified. The section heading should be "Material Uncertainty Related to Going Concern". Write the full section including the heading line, then the paragraph. Plain text only.`);
+    if (text) {
+      state.lastAIOutput.gc = text;
+      document.getElementById('gc_output').textContent = text;
+      document.getElementById('gc_insert_row').style.display = 'block';
+      updateStatus('Done', true);
+    }
+  } catch (e) { document.getElementById('gc_output').textContent = 'Error: ' + e.message; updateStatus('API error', false); }
+}
+
+async function aiAsk() {
+  const q = g('ai_question');
+  if (!q) return;
+  const company = g('company') || '[COMPANY]';
+  const fw = g('framework') === 'full' ? 'Full IFRS' : g('framework') === 'ipsas' ? 'IPSAS' : 'IFRS for SMEs';
+  updateStatus('Asking Claude...', 'amber');
+  showAILoading('ai_general_out');
+  document.getElementById('ai_general_out').style.display = 'block';
+  try {
+    const text = await callClaude(`Audit engagement context: ${company}, framework: ${fw}, audited by Crowe Maldives LLP.\n\n${q}`);
+    if (text) {
+      state.lastAIOutput.general = text;
+      document.getElementById('ai_general_out').textContent = text;
+      document.getElementById('ai_general_actions').style.display = 'block';
+      updateStatus('Done', true);
+    }
+  } catch (e) { document.getElementById('ai_general_out').textContent = 'Error: ' + e.message; updateStatus('API error', false); }
+}
+
+function quickAction(prompt) {
+  document.getElementById('ai_question').value = prompt;
+  nav('ai');
+  aiAsk();
+}
+
+function aiClear() {
+  document.getElementById('ai_question').value = '';
+  document.getElementById('ai_general_out').style.display = 'none';
+  document.getElementById('ai_general_actions').style.display = 'none';
+}
+
+function showAILoading(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.display = 'block'; el.textContent = 'Drafting…'; }
+}
+
+/* ─────────────────────────────────────────────
+   WORD INSERTION — OFFICE.JS
+───────────────────────────────────────────── */
+function fwLabel() {
+  const fw = g('framework');
+  return fw === 'full' ? 'International Financial Reporting Standards (IFRS)'
+    : fw === 'ipsas' ? 'International Public Sector Accounting Standards (IPSAS)'
+    : 'International Financial Reporting Standards for Small and Medium-Sized Enterprises (IFRS for SMEs)';
+}
+
+async function insertAtCursor(paragraphs) {
+  // paragraphs: array of {text, style} where style is 'Normal', 'Heading1', 'Heading2', 'Heading3'
+  try {
+    await Word.run(async context => {
+      const range = context.document.getSelection();
+      range.load('isEmpty');
+      await context.sync();
+
+      for (let i = 0; i < paragraphs.length; i++) {
+        const { text, style, bold, italic, spaceAfter } = paragraphs[i];
+        if (!text && !paragraphs[i].pageBreak) continue;
+
+        let insertedRange;
+        if (i === 0) {
+          insertedRange = range.insertParagraph(text || '', 'After');
+        } else {
+          insertedRange = insertedRange.insertParagraph(text || '', 'After');
+        }
+
+        if (style === 'Heading1') {
+          insertedRange.styleBuiltIn = Word.Style.heading1;
+        } else if (style === 'Heading2') {
+          insertedRange.styleBuiltIn = Word.Style.heading2;
+        } else if (style === 'Heading3') {
+          insertedRange.styleBuiltIn = Word.Style.heading3;
+        } else {
+          insertedRange.styleBuiltIn = Word.Style.normal;
+        }
+
+        if (bold) insertedRange.font.bold = true;
+        if (italic) insertedRange.font.italic = true;
+        if (spaceAfter) insertedRange.paragraphFormat.spaceAfter = spaceAfter;
+      }
+      await context.sync();
+    });
+    updateStatus('Inserted successfully', true);
+  } catch (e) {
+    updateStatus('Insert error: ' + e.message, false);
+    alert('Word insert error: ' + e.message);
+  }
+}
+
+function opinionParagraphs() {
+  const company = g('company') || '[COMPANY NAME]';
+  const yearend = g('yearend') || '[YEAR END DATE]';
+  const fw = fwLabel();
+  const op = state.opinion;
+  const opHeadings = { unmodified: 'Unmodified Opinion', qualified: 'Qualified Opinion', adverse: 'Adverse Opinion', disclaimer: 'Disclaimer of Opinion' };
+  const opText = {
+    unmodified: `In our opinion, the accompanying financial statements give a true and fair view of the financial position of the Company as of ${yearend}, and of its financial performance and its cash flows for the year then ended in accordance with ${fw}.`,
+    qualified: `In our opinion, except for the effects of the matter${state.addedQuals.length > 1 ? 's' : ''} described in the Basis for Qualified Opinion section of our report, the accompanying financial statements give a true and fair view of the financial position of the Company as of ${yearend}, and of its financial performance and its cash flows for the year then ended in accordance with ${fw}.`,
+    adverse: `In our opinion, because of the significance of the matter${state.addedQuals.length > 1 ? 's' : ''} described in the Basis for Adverse Opinion section of our report, the accompanying financial statements do not give a true and fair view of the financial position of the Company as of ${yearend}, and of its financial performance and its cash flows for the year then ended in accordance with ${fw}.`,
+    disclaimer: `Because of the significance of the matter${state.addedQuals.length > 1 ? 's' : ''} described in the Basis for Disclaimer of Opinion section of our report, we have not been able to obtain sufficient appropriate audit evidence to provide a basis for an audit opinion. Accordingly, we do not express an opinion on the accompanying financial statements.`
+  };
+  const auditedText = `We have audited the financial statements of ${company} (the "Company"), which comprise the statement of financial position as at ${yearend}, and the statement of comprehensive income, statement of changes in equity and statement of cash flows for the year then ended, and notes to the financial statements, including material accounting policies.`;
+
+  return [
+    { text: opHeadings[op], style: 'Heading1' },
+    { text: auditedText, style: 'Normal' },
+    { text: opText[op], style: 'Normal' }
+  ];
+}
+
+function basisParagraphs() {
+  const op = state.opinion;
+  const basisHeadings = { unmodified: 'Basis for Opinion', qualified: 'Basis for Qualified Opinion', adverse: 'Basis for Adverse Opinion', disclaimer: 'Basis for Disclaimer of Opinion' };
+  const basisText = `We conducted our audit in accordance with International Standards on Auditing (ISAs). Our responsibilities under those standards are further described in the Auditor's Responsibilities for the Audit of the Financial Statements section of our report. We are independent of the Company in accordance with the International Ethics Standards Board for Accountants' Code of Ethics for Professional Accountants (IESBA Code) together with the ethical requirements that are relevant to our audit of the financial statements in the Republic of Maldives, and we have fulfilled our other ethical responsibilities in accordance with these requirements and the IESBA Code. We believe that the audit evidence we have obtained is sufficient and appropriate to provide a basis for our ${op === 'disclaimer' ? 'disclaimer of' : op} opinion.`;
+
+  const paras = [{ text: basisHeadings[op], style: 'Heading1' }];
+  if (op !== 'unmodified' && state.addedQuals.length > 0) {
+    state.addedQuals.forEach((q, i) => {
+      const text = state.addedQuals.length > 1 ? `${i + 1}.\u2003${q.customText || q.text}` : (q.customText || q.text);
+      paras.push({ text, style: 'Normal' });
+    });
+    paras.push({ text: '', style: 'Normal' });
+  }
+  paras.push({ text: basisText, style: 'Normal' });
+  return paras;
+}
+
+async function insertFullReport() {
+  updateStatus('Inserting report...', 'amber');
+  const company = g('company') || '[COMPANY NAME]';
+  const yearend = g('yearend') || '[YEAR END DATE]';
+  const reportdate = g('reportdate') || '[DATE]';
+  const addressee = g('addressee') || 'THE SHAREHOLDERS';
+  const partner = g('partner') || '[PARTNER]';
+  const partner_title = g('partner_title') || 'Managing Partner';
+  const license = g('license') || '[LICENSE]';
+  const aut = g('aut') || '[AUT REF]';
+  const fw = fwLabel();
+  const firm = getFirmName();
+  const gc = g('gc_status');
+
+  const mgmtResp = `Management is responsible for the preparation and fair presentation of the financial statements in accordance with ${fw} and the laws of the Republic of Maldives, and for such internal control as management determines is necessary to enable the preparation of financial statements that are free from material misstatement, whether due to fraud or error.\n\nIn preparing the financial statements, management is responsible for assessing the Company's ability to continue as a going concern, disclosing, as applicable, matters related to going concern and using the going concern basis of accounting unless management either intends to liquidate the Company or to cease operations, or has no realistic alternative but to do so.\n\nThose charged with governance are responsible for overseeing the Company's financial reporting process.`;
+
+  const auditorResp = `Our objectives are to obtain reasonable assurance about whether the financial statements as a whole are free from material misstatement, whether due to fraud or error, and to issue an auditor's report that includes our opinion. Reasonable assurance is a high level of assurance, but is not a guarantee that an audit conducted in accordance with ISAs will always detect a material misstatement when it exists. Misstatements can arise from fraud or error and are considered material if, individually or in the aggregate, they could reasonably be expected to influence the economic decisions of users taken on the basis of these financial statements.\n\nAs part of an audit in accordance with ISAs, we exercise professional judgment and maintain professional skepticism throughout the audit. We also:\n\n\u2022 Identify and assess the risks of material misstatement of the financial statements, whether due to fraud or error, design and perform audit procedures responsive to those risks, and obtain audit evidence that is sufficient and appropriate to provide a basis for our opinion.\n\n\u2022 Obtain an understanding of internal control relevant to the audit in order to design audit procedures that are appropriate in the circumstances, but not for the purpose of expressing an opinion on the effectiveness of the Company's internal control.\n\n\u2022 Evaluate the appropriateness of accounting policies used and the reasonableness of accounting estimates and related disclosures made by management.\n\n\u2022 Conclude on the appropriateness of management's use of the going concern basis of accounting and, based on the audit evidence obtained, whether a material uncertainty exists related to events or conditions that may cast significant doubt on the Company's ability to continue as a going concern.\n\n\u2022 Evaluate the overall presentation, structure and content of the financial statements, including the disclosures, and whether the financial statements represent the underlying transactions and events in a manner that achieves fair presentation.\n\nWe communicate with those charged with governance regarding, among other matters, the planned scope and timing of the audit and significant audit findings, including any significant deficiencies in internal control that we identify during our audit.`;
+
+  const paras = [
+    { text: 'INDEPENDENT AUDITOR\'S REPORT', style: 'Heading1' },
+    { text: `TO ${addressee}`, style: 'Normal', bold: true },
+    { text: company, style: 'Normal', bold: true },
+    { text: '', style: 'Normal' },
+    ...opinionParagraphs(),
+    { text: '', style: 'Normal' },
+    ...basisParagraphs(),
+    { text: '', style: 'Normal' }
+  ];
+
+  if (gc !== 'none') {
+    const gcText = state.lastAIOutput.gc || g('gc_desc') || '[GOING CONCERN PARAGRAPH — use AI Draft in Opinion tab]';
+    paras.push({ text: 'Material Uncertainty Related to Going Concern', style: 'Heading1' });
+    paras.push({ text: gcText, style: 'Normal' });
+    paras.push({ text: '', style: 'Normal' });
+  }
+
+  paras.push(
+    { text: 'Responsibilities of Management and Those Charged with Governance for the Financial Statements', style: 'Heading1' },
+    { text: mgmtResp, style: 'Normal' },
+    { text: '', style: 'Normal' },
+    { text: 'Auditor\'s Responsibilities for the Audit of the Financial Statements', style: 'Heading1' },
+    { text: auditorResp, style: 'Normal' },
+    { text: '', style: 'Normal' },
+    { text: `The engagement partner on the audit resulting in this independent auditor's report is ${partner}.`, style: 'Normal' },
+    { text: '', style: 'Normal' },
+    { text: reportdate, style: 'Normal' },
+    { text: '', style: 'Normal' },
+    { text: '\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026', style: 'Normal' },
+    { text: partner, style: 'Normal', bold: true },
+    { text: partner_title, style: 'Normal' },
+    { text: `License No: ${license}`, style: 'Normal' },
+    { text: aut, style: 'Normal' },
+    { text: '', style: 'Normal' },
+    { text: firm, style: 'Normal', bold: true }
+  );
+
+  await insertAtCursor(paras);
+}
+
+async function insertOpinionSection() {
+  const paras = [...opinionParagraphs(), { text: '', style: 'Normal' }, ...basisParagraphs()];
+  await insertAtCursor(paras);
+}
+
+async function insertQualDirect(id) {
+  const q = QUALS.find(x => x.id === id);
+  if (!q) return;
+  await insertAtCursor([{ text: q.text, style: 'Normal' }]);
+}
+
+function addQualFromAI() {
+  const t = state.lastAIOutput.qual;
+  if (!t) return;
+  const id = 'ai_' + Date.now();
+  state.addedQuals.push({ id, title: 'AI-Drafted Qualification', text: t, customText: t, cat: 'AI' });
+  document.getElementById('qual-count').textContent = state.addedQuals.length;
+  updateStatus('Added to qualification list', true);
+}
+async function insertQualFromAI() { if (state.lastAIOutput.qual) await insertAtCursor([{ text: state.lastAIOutput.qual, style: 'Normal' }]); }
+async function insertAllQuals() {
+  if (!state.addedQuals.length) { alert('No qualifications added.'); return; }
+  const paras = [];
+  state.addedQuals.forEach((q, i) => {
+    if (state.addedQuals.length > 1) paras.push({ text: `${i + 1}.\u2003${q.customText || q.text}`, style: 'Normal' });
+    else paras.push({ text: q.customText || q.text, style: 'Normal' });
+    paras.push({ text: '', style: 'Normal' });
+  });
+  await insertAtCursor(paras);
+}
+
+async function insertParaDirect(id) {
+  const p = ADD_PARAS.find(x => x.id === id);
+  if (!p) return;
+  await insertAtCursor([
+    { text: p.type, style: 'Heading1' },
+    { text: p.text, style: 'Normal' }
+  ]);
+}
+async function insertParaFromAI() { if (state.lastAIOutput.para) await insertAtCursor([{ text: state.lastAIOutput.para, style: 'Normal' }]); }
+async function insertGCPara() { if (state.lastAIOutput.gc) await insertAtCursor([{ text: state.lastAIOutput.gc, style: 'Normal' }]); }
+async function insertAIGeneral() { if (state.lastAIOutput.general) await insertAtCursor([{ text: state.lastAIOutput.general, style: 'Normal' }]); }
+
+async function insertAllPolicies() {
+  const all = [
+    ...state.selectedPols.sme.map(id => POLICIES.sme.find(p => p.id === id)).filter(Boolean),
+    ...state.selectedPols.full.map(id => POLICIES.full.find(p => p.id === id)).filter(Boolean)
+  ];
+  if (!all.length) { alert('No policies selected.'); return; }
+  const noteNum = g('pol_note_num') || '3';
+  const paras = [];
+  all.forEach((p, i) => {
+    const subNum = `${noteNum}.${i + 1}`;
+    paras.push({ text: `${subNum}  ${p.name}`, style: 'Heading2' });
+    paras.push({ text: `[${p.name} — policy text here. Use AI Expand tab to generate full text for this client.]`, style: 'Normal', italic: true });
+    paras.push({ text: '', style: 'Normal' });
+  });
+  await insertAtCursor(paras);
+}
+async function insertPolicyFromAI() { if (state.lastAIOutput.policy) await insertAtCursor([{ text: state.lastAIOutput.policy, style: 'Normal' }]); }
+</script>
+</body>
+</html>
